@@ -1,0 +1,12 @@
+The Sentinel rule "GCP IAM - Service Account Failed after change in permissions" cannot trigger, because parentheses are missing in the query after "union". We ran the original query logic on fixed dates, 15-28 December: as written it returns 0 results. With only the two missing parentheses added, it returns 158, on 4 accounts. The new SecOps rule returns the same 158.
+
+The second part of the rule (deny policy) also cannot work, because it compares a plain email with the "principal://..." format. It was not converted.
+
+Please note that the SecOps rule will create alerts where Sentinel had none. 143 of the 158 come from two pipeline accounts, untrusted-sol-cicd-sa and untrusted-sol-iac-sa, which were already failing before their permissions changed.
+
+We need two decisions:
+1. Do you approve excluding these two accounts? About 15 alerts per 14 days would remain, but real misuse of these accounts would no longer trigger this rule.
+2. Do you want a separate rule that alerts on every deny-policy update? There were 4 in the last 90 days.
+
+
+Tested, Live without alerting. SecOps returns 158 detections in 14 days, same as the corrected Sentinel query (the original never triggers because of a logic error). Waiting for the client's decision on excluding two pipeline accounts.
